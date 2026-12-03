@@ -1,0 +1,17 @@
+name: build-windows-installer
+on: { workflow_dispatch: {}, push: { branches: [ main ] } }
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure & build
+        run: |
+          cmake -B build -G "Visual Studio 17 2022" -A x64
+          cmake --build build --config Release --parallel
+      - name: Inno Setup
+        run: |
+          choco install innosetup -y --no-progress
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer\installer.iss
+      - uses: actions/upload-artifact@v4
+        with: { name: PitchLockRT-Setup, path: dist/*.exe }
